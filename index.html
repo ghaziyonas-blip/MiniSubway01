@@ -2,34 +2,73 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#160d18">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#1a0503">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>قفزة وذكر</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="hud">
-    <div class="pill"><span>القفزات</span><b id="jumps">0</b></div>
-    <div class="pill dhikr"><span id="phrase">اللهم صلِّ وسلم على نبينا محمد</span><b id="progress">0 / 100</b></div>
-    <button id="soundBtn" aria-label="تشغيل أو إيقاف الصوت">🔊</button>
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="row">
+      <div id="dhikr">أستغفر الله</div>
+      <button id="mute" aria-label="تشغيل أو كتم الصوت">🔊</button>
+    </div>
+    <div class="progress"><div id="bar"></div><span id="cnt">٠ / ١٠٠</span></div>
+    <div class="stats">
+      <span>الإجمالي <b id="total">٠</b></span>
+      <span>النقاط <b id="score">٠</b></span>
+      <span>الأفضل <b id="best">٠</b></span>
+    </div>
   </div>
-  <div id="hint">اقفز تلقائياً من منصة إلى أخرى وتجنب الحمم</div>
-  <div id="overlay">
-    <section class="panel">
-      <h1>قفزة وذكر</h1>
-      <p>لعبة قفز تلقائي فوق الحمم البركانية.</p>
-      <p class="small">كل هبوط ناجح يضيف ذكراً واحداً. يتغير الذكر بعد 100 تكرار.</p>
-      <button id="startBtn" type="button">ابدأ اللعب</button>
-    </section>
-  </div>
-  <div id="gameOver" class="hidden">
-    <section class="panel">
-      <h2>انتهت الجولة</h2>
-      <p>سقطت في الحمم البركانية.</p>
-      <p>عدد القفزات: <b id="finalJumps">0</b></p>
-      <button id="retryBtn" type="button">أعد المحاولة</button>
-    </section>
-  </div>
-  <script type="module" src="game.js"></script>
+
+  <div id="pop"></div>
+  <div id="flash"></div>
+  <div id="trans"><div id="t1"></div><div id="t2"></div></div>
+  <div id="toast" class="hidden"></div>
+
+  <section id="menu" class="panel">
+    <h1>قفزة وذكر</h1>
+    <p class="sub">اسحب بإصبعك يميناً ويساراً لتوجّه الكرة،<br>وكل هبوط ناجح ذكرٌ جديد.</p>
+    <button id="startBtn" class="big">ابدأ</button>
+  </section>
+
+  <section id="over" class="panel hidden">
+    <h2>سقطتَ في الحمم</h2>
+    <div class="grid">
+      <div><small>الذكر الحالي</small><b id="oDhikr">—</b></div>
+      <div><small>النقاط</small><b id="oScore">٠</b></div>
+      <div><small>الإجمالي</small><b id="oTotal">٠</b></div>
+      <div><small>الأفضل</small><b id="oBest">٠</b></div>
+    </div>
+    <button id="retryBtn" class="big">إعادة المحاولة</button>
+  </section>
+
+  <div id="fatal" hidden>تعذّر تحميل مكتبة Three.js.<br>تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.</div>
+
+  <script>
+    // تحميل Three.js: نسخة محلية (lib/) أولاً ثم CDN احتياطي، ثم logic.js وgame.js
+    (function () {
+      var srcs = [
+        'lib/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+      ];
+      function fatal() { document.getElementById('fatal').hidden = false; }
+      function load(src, ok, fail) {
+        var s = document.createElement('script');
+        s.src = src; s.onload = ok;
+        s.onerror = function () { s.remove(); fail(); };
+        document.head.appendChild(s);
+      }
+      function boot() { load('logic.js', function () { load('game.js', function () {}, fatal); }, fatal); }
+      (function next(i) {
+        if (i >= srcs.length) return fatal();
+        load(srcs[i], function () { if (window.THREE) boot(); else next(i + 1); }, function () { next(i + 1); });
+      })(0);
+    })();
+  </script>
 </body>
 </html>
