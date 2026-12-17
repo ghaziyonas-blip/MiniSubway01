@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#160d18">
+  <title>قفزة وذكر</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="hud">
+    <div class="pill"><span>القفزات</span><b id="jumps">0</b></div>
+    <div class="pill dhikr"><span id="phrase">اللهم صلِّ وسلم على نبينا محمد</span><b id="progress">0 / 100</b></div>
+    <button id="soundBtn" aria-label="تشغيل أو إيقاف الصوت">🔊</button>
+  </div>
+  <div id="hint">اقفز تلقائياً من منصة إلى أخرى وتجنب الحمم</div>
+  <div id="overlay">
+    <section class="panel">
+      <h1>قفزة وذكر</h1>
+      <p>لعبة قفز تلقائي فوق الحمم البركانية.</p>
+      <p class="small">كل هبوط ناجح يضيف ذكراً واحداً. يتغير الذكر بعد 100 تكرار.</p>
+      <button id="startBtn">ابدأ اللعب</button>
+    </section>
+  </div>
+  <div id="gameOver" class="hidden">
+    <section class="panel">
+      <h2>انتهت الجولة</h2>
+      <p>سقطت في الحمم البركانية.</p>
+      <p>عدد القفزات: <b id="finalJumps">0</b></p>
+      <button id="retryBtn">أعد المحاولة</button>
+    </section>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
